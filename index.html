@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="description" content="次净衣管家智能交互App网页" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>次净衣管家智能交互App</title>
+  <style>
+    :root{
+      --bg:#f5f7f8;--card:#fff;--text:#0f172a;--muted:#64748b;--soft:#f1f5f9;
+      --dark:#0f172a;--blue:#0ea5e9;--blue2:#38bdf8;--amber:#f59e0b;--rose:#f43f5e;
+      --emerald:#10b981;--shadow:0 18px 50px rgba(15,23,42,.08);--radius:28px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif;background:var(--bg);color:var(--text)}
+    button,input{font:inherit}
+    button{cursor:pointer;border:0}
+    .app{display:flex;min-height:100vh;max-width:1600px;margin:0 auto}
+    .sidebar{width:260px;background:rgba(255,255,255,.82);border-right:1px solid rgba(255,255,255,.8);padding:24px 20px;display:flex;flex-direction:column;backdrop-filter:blur(16px)}
+    .brand{display:flex;align-items:center;gap:12px;padding:0 8px}
+    .brandIcon{width:44px;height:44px;border-radius:18px;background:var(--dark);color:#fff;display:grid;place-items:center;font-size:22px;box-shadow:var(--shadow)}
+    .brand h1{font-size:14px;margin:0}.brand p{font-size:12px;color:#94a3b8;margin:3px 0 0}
+    .sideNav{margin-top:38px;display:grid;gap:8px}
+    .navBtn{width:100%;display:flex;align-items:center;gap:12px;border-radius:18px;padding:13px 16px;background:transparent;color:#64748b;text-align:left;font-size:14px}
+    .navBtn.active{background:var(--dark);color:#fff;box-shadow:var(--shadow)}
+    .sideFooter{margin-top:auto;display:grid;gap:12px}
+    .sideCard{border-radius:24px;background:#fff;padding:16px}
+    .elderCard{background:#fffbeb}
+    .toggleLine{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .toggle{position:relative;width:48px;height:28px;border-radius:999px;background:#e2e8f0;padding:4px}
+    .toggle.on{background:var(--blue)}
+    .toggle span{display:block;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15);transition:.22s}
+    .toggle.on span{transform:translateX(20px)}
+    .main{flex:1;min-width:0;padding-bottom:24px}
+    .header{position:sticky;top:0;z-index:20;background:rgba(245,247,248,.92);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.78);display:flex;align-items:center;justify-content:space-between;padding:16px 32px}
+    .menuBtn{display:none}
+    .date{font-size:12px;color:#94a3b8}.title{font-size:20px;font-weight:700;margin-top:4px}
+    .headActions{display:flex;align-items:center;gap:10px}
+    .iconBtn,.pillBtn{height:40px;border-radius:16px;background:#fff;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(15,23,42,.05);color:var(--text)}
+    .iconBtn{width:40px}.pillBtn{padding:0 13px;gap:8px;font-weight:700;font-size:14px}
+    .voiceBtn{background:var(--blue);color:#fff;box-shadow:0 8px 24px rgba(14,165,233,.25)}
+    .notifyDot{position:absolute;right:8px;top:8px;width:8px;height:8px;border-radius:50%;background:var(--rose)}
+    .content{padding:28px 32px;display:grid;gap:22px}
+    .gridHero{display:grid;grid-template-columns:1.45fr .85fr;gap:20px}
+    .gridTwo{display:grid;grid-template-columns:1fr .9fr;gap:20px}
+    .gridWide{display:grid;grid-template-columns:1.25fr .75fr;gap:20px}
+    .card{background:#fff;border-radius:var(--radius);padding:22px;box-shadow:0 8px 26px rgba(15,23,42,.04)}
+    .darkCard{background:var(--dark);color:#fff;box-shadow:var(--shadow)}
+    .eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.18em;color:#94a3b8}
+    .sectionHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .darkCard .eyebrow{color:#bae6fd}
+    .hero h2{font-size:32px;margin:12px 0 8px}.hero p{color:#cbd5e1;line-height:1.7;margin:0;max-width:600px;font-size:14px}
+    .heroStats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px}
+    .stat{border-radius:18px;background:rgba(255,255,255,.1);padding:16px}
+    .stat small{color:#cbd5e1}.stat strong{display:block;font-size:25px;margin-top:8px}
+    .capCard{display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .ring{width:112px;height:112px;border-radius:50%;background:conic-gradient(var(--blue) 0 72%, #e2e8f0 72% 100%);display:grid;place-items:center;position:relative}
+    .ring:after{content:"";position:absolute;width:78px;height:78px;border-radius:50%;background:#fff}
+    .ringText{position:relative;z-index:1;text-align:center}.ringText strong{font-size:24px}.ringText small{display:block;color:#94a3b8;font-size:10px}
+    .smallBtn{border-radius:14px;background:#f1f5f9;padding:10px 13px;color:#334155;font-weight:700;font-size:13px}
+    .blackBtn{background:var(--dark);color:#fff;border-radius:16px;padding:12px 16px;font-weight:800}
+    .modeGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
+    .modeBtn,.sceneBtn{background:#fafbfb;border:1px solid #f1f5f9;border-radius:20px;padding:16px;text-align:left;color:var(--text);transition:.18s}
+    .modeBtn:hover,.sceneBtn:hover{transform:translateY(-2px);border-color:#cbd5e1}
+    .modeBtn.active,.sceneBtn.active{border-color:#38bdf8;background:#f0f9ff}
+    .squareIcon{width:42px;height:42px;border-radius:16px;background:#fff;display:grid;place-items:center;box-shadow:0 6px 16px rgba(15,23,42,.06);font-size:20px}
+    .modeBtn h4,.sceneBtn h4{margin:14px 0 4px;font-size:14px}.modeBtn p,.sceneBtn p{margin:0;color:#94a3b8;font-size:12px;line-height:1.6}
+    .running{margin-top:18px;background:var(--dark);color:#fff;border-radius:18px;padding:16px;display:none;align-items:center;justify-content:space-between;gap:12px}
+    .running.show{display:flex}.spin{animation:spin 1.2s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+    .settingRows{display:grid;gap:9px;margin-top:16px}
+    .settingRow{background:#fafbfb;border-radius:18px;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .settingLeft{display:flex;align-items:center;gap:12px}.settingLeft .squareIcon{width:38px;height:38px}
+    .settingLeft h4{margin:0;font-size:14px}.settingLeft p{margin:3px 0 0;color:#94a3b8;font-size:12px}
+    .clothes{display:grid;gap:9px;margin-top:16px}
+    .clothItem{border:1px solid #f1f5f9;border-radius:18px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff}
+    .clothLeft{display:flex;align-items:center;gap:12px;min-width:0}.clothIcon{width:44px;height:44px;border-radius:17px;display:grid;place-items:center;background:#eff6ff;color:#0ea5e9;font-size:20px;flex-shrink:0}
+    .clothItem.alert .clothIcon{background:#fff1f2;color:#f43f5e}.clothItem.warm .clothIcon{background:#fffbeb;color:#f59e0b}.clothItem.green .clothIcon{background:#ecfdf5;color:#10b981}
+    .clothName{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.clothSub{font-size:12px;color:#94a3b8;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .clothStatus{text-align:right;font-size:12px;font-weight:800;color:#64748b}.clothItem.alert .clothStatus{color:#f43f5e}.clothItem.warm .clothStatus{color:#f59e0b}
+    .deleteBtn{width:36px;height:36px;border-radius:14px;background:#fff1f2;color:#f43f5e;font-size:17px}
+    .weatherCard{background:linear-gradient(135deg,#f0f9ff 0%,#fff 48%,#eff6ff 100%)}
+    .weatherTop{display:flex;align-items:flex-start;justify-content:space-between}.weatherTemp{display:flex;align-items:flex-end;gap:12px;margin-top:22px}.weatherTemp strong{font-size:48px}.weatherTemp span{color:#64748b;font-size:14px;line-height:1.6}
+    .weatherMeta{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+    .weatherBox{background:rgba(255,255,255,.78);border-radius:18px;padding:12px}.weatherBox small{color:#94a3b8}.weatherBox strong{display:block;margin-top:8px;font-size:18px}
+    .hourly{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}.hour{min-width:76px;background:rgba(255,255,255,.78);border-radius:18px;text-align:center;padding:12px}
+    .hour small{color:#94a3b8}.daily{display:grid;gap:8px}.dayRow{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.78);border-radius:16px;padding:12px 14px;font-size:14px}
+    .tip{margin-top:18px;border:1px solid #dbeafe;background:rgba(255,255,255,.75);border-radius:18px;padding:15px}.tip p{color:#64748b;line-height:1.7;margin:8px 0 0;font-size:14px}
+    .envTitle{font-weight:800;margin:18px 0 10px;font-size:14px;color:#334155}
+    .filters{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}.search{flex:1;min-width:200px;background:#f1f5f9;border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:9px}.search input{border:0;background:transparent;outline:0;width:100%}
+    .filterBtn{border-radius:16px;background:#f1f5f9;color:#64748b;padding:12px 16px;font-weight:800}.filterBtn.active{background:var(--blue);color:#fff}
+    .infoGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.infoCard{background:#fff;border-radius:24px;padding:20px;box-shadow:0 8px 26px rgba(15,23,42,.04)}
+    .infoCard h4{margin:14px 0 8px}.infoCard p{font-size:14px;color:#64748b;line-height:1.7;margin:0}
+    .recommend{background:#f0f9ff;border-radius:18px;padding:18px;margin-top:16px}.history{display:grid;gap:10px;margin-top:16px}
+    .hist{background:#f8fafc;border-radius:17px;padding:13px;display:flex;justify-content:space-between;gap:10px}
+    .sceneGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}
+    .automation{display:grid;gap:16px;margin-top:16px}.step{display:flex;gap:12px}.stepNum{width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:900;flex-shrink:0}
+    .bottomNav{display:none}
+    .modal{position:fixed;inset:0;background:rgba(15,23,42,.42);z-index:60;display:none;padding:16px;backdrop-filter:blur(6px)}
+    .modal.show{display:grid;place-items:center}.panel{background:#fff;border-radius:28px;padding:22px;width:min(560px,100%);box-shadow:var(--shadow)}
+    .modalTop{display:flex;align-items:center;justify-content:space-between}.close{width:40px;height:40px;border-radius:50%;background:#f1f5f9}
+    .deviceHeader{background:var(--dark);color:#fff;border-radius:20px;padding:16px;display:flex;align-items:center;gap:12px;margin-top:18px}
+    .notifyPanel{position:fixed;right:28px;top:76px;z-index:65;width:min(390px,calc(100vw - 32px));background:#fff;border-radius:26px;padding:16px;box-shadow:var(--shadow);display:none}.notifyPanel.show{display:block}
+    .notice{border-radius:18px;padding:15px;margin-top:10px}.notice.rose{background:#fff1f2;border:1px solid #ffe4e6}.notice.amber{background:#fffbeb;border:1px solid #fef3c7}.notice.blue{background:#eff6ff;border:1px solid #dbeafe}
+    .voicePanel{text-align:center}.micCircle{margin:8px auto 18px;width:82px;height:82px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:34px;animation:pulse 1.8s infinite}@keyframes pulse{50%{transform:scale(1.08)}}.bars{display:flex;gap:5px;justify-content:center;margin-top:20px}.bars span{width:6px;border-radius:999px;background:#38bdf8;animation:bar .8s infinite}.bars span:nth-child(2){animation-delay:.1s}.bars span:nth-child(3){animation-delay:.2s}.bars span:nth-child(4){animation-delay:.3s}.bars span:nth-child(5){animation-delay:.4s}@keyframes bar{0%,100%{height:10px}50%{height:30px}}
+    .drawer{display:none}
+    .elder .content{font-size:17px}.elder .navBtn{font-size:16px}.elder .title{font-size:24px}.elder .toggle{width:64px;height:36px}.elder .toggle span{width:28px;height:28px}.elder .toggle.on span{transform:translateX(28px)}
+    .elderBanner{display:none}.elder .elderBanner{display:flex;align-items:center;justify-content:space-between;gap:14px;border:2px solid #fcd34d;background:#fffbeb;border-radius:24px;padding:16px;margin-bottom:20px}
+    .elder .normalOnly{display:none!important}.elder .simpleHome{display:grid!important}.simpleHome{display:none;gap:18px}.simpleGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}.simpleBtn{min-height:128px;border-radius:26px;background:#fff;display:flex;align-items:center;gap:16px;padding:20px;text-align:left;box-shadow:0 8px 26px rgba(15,23,42,.04)}.simpleBtn.blue{background:var(--blue);color:#fff}.simpleIcon{width:58px;height:58px;border-radius:18px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:30px;flex-shrink:0}.simpleBtn:not(.blue) .simpleIcon{background:#f0f9ff;color:var(--blue)}.simpleBtn h3{font-size:21px;margin:0}.simpleBtn p{margin:6px 0 0;color:inherit;opacity:.7}
+    .hidden{display:none!important}
+    @media(max-width:1050px){
+      .sidebar{display:none}.menuBtn{display:grid}.header{padding:14px 18px}.content{padding:20px 16px 92px}
+      .gridHero,.gridTwo,.gridWide{grid-template-columns:1fr}.modeGrid{grid-template-columns:repeat(2,1fr)}.infoGrid{grid-template-columns:1fr}.sceneGrid{grid-template-columns:1fr}
+      .bottomNav{position:fixed;bottom:0;left:0;right:0;z-index:50;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:rgba(255,255,255,.96);border-top:1px solid #e2e8f0;padding:8px 8px env(safe-area-inset-bottom)}
+      .bottomNav button{border-radius:18px;background:transparent;color:#94a3b8;padding:8px 2px;font-size:11px;display:grid;gap:4px;place-items:center}.bottomNav button.active{background:var(--dark);color:#fff}
+      .drawer.show{display:block;position:fixed;inset:0;z-index:80;background:rgba(15,23,42,.32)}.drawerPanel{width:286px;height:100%;background:#fff;padding:22px;box-shadow:var(--shadow)}
+    }
+    @media(max-width:620px){
+      .headActions .pillBtn{display:none}.heroStats,.weatherMeta,.simpleGrid{grid-template-columns:1fr}.modeGrid{grid-template-columns:1fr}.hero h2{font-size:28px}.weatherTemp strong{font-size:44px}
+      .capCard{align-items:flex-start}.clothItem{align-items:flex-start}.simpleBtn{min-height:112px}.notifyPanel{right:16px;top:70px}
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <aside class="sidebar">
+      <div class="brand"><div class="brandIcon">👕</div><div><h1>次净衣管家</h1><p>SMART WARDROBE</p></div></div>
+      <nav class="sideNav" id="sideNav"></nav>
+      <div class="sideFooter">
+        <div class="sideCard elderCard">
+          <div class="toggleLine"><b>♿ 老年模式</b><button class="toggle" data-toggle="elder"><span></span></button></div>
+          <p style="font-size:12px;color:#64748b;line-height:1.6;margin:10px 0 0">简化页面，放大按钮，优先语音操作。</p>
+        </div>
+        <div class="sideCard" style="background:linear-gradient(135deg,#e0f2fe,#fff)"><b>⚡ 节能模式运行中</b></div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="header">
+        <div style="display:flex;align-items:center;gap:12px">
+          <button class="iconBtn menuBtn" id="openDrawer">☰</button>
+          <div><div class="date">星期日 · 5 月 31 日</div><div class="title">早上好，梦颖</div></div>
+        </div>
+        <div class="headActions">
+          <button class="pillBtn" data-toggle="elder">♿ <span class="elderText">老年模式</span></button>
+          <button class="iconBtn voiceBtn" id="openVoice">🎙️</button>
+          <button class="iconBtn" id="openNotify" style="position:relative">🔔<span class="notifyDot"></span></button>
+        </div>
+      </header>
+      <section class="content">
+        <div class="elderBanner">
+          <div style="display:flex;align-items:center;gap:12px"><div class="squareIcon" style="background:#fbbf24;color:#fff">♿</div><div><b>老年模式已开启</b><p style="margin:4px 0 0;color:#64748b;font-size:14px">页面已简化，只保留常用操作。</p></div></div>
+          <button class="blackBtn" id="elderVoice">按住说话</button>
+        </div>
+        <div id="page"></div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottomNav" id="bottomNav"></nav>
+
+  <div class="drawer" id="drawer"><div class="drawerPanel"><div style="display:flex;justify-content:space-between;align-items:center"><b>次净衣管家</b><button class="close" id="closeDrawer">×</button></div><div class="sideNav" id="drawerNav"></div><div class="sideCard elderCard" style="margin-top:20px"><div class="toggleLine"><b>♿ 老年模式</b><button class="toggle" data-toggle="elder"><span></span></button></div></div></div></div>
+
+  <div class="modal" id="deviceModal"><div class="panel">
+    <div class="modalTop"><div><div class="eyebrow">Device Settings</div><h2 style="margin:6px 0 0">阳台衣物中心设置</h2></div><button class="close" data-close="deviceModal">×</button></div>
+    <div class="deviceHeader"><div class="squareIcon" style="background:rgba(255,255,255,.1)">📶</div><div><b>设备在线 · 信号良好</b><p style="margin:4px 0 0;color:#94a3b8;font-size:12px">次净衣管家 A01 · 已连接家庭网络</p></div></div>
+    <div class="settingRows" id="deviceSettings"></div>
+    <div style="margin-top:14px;background:#ecfdf5;border:1px solid #bbf7d0;border-radius:18px;padding:14px;display:flex;gap:12px;align-items:center"><span>✅</span><div><b>安全状态正常</b><p style="margin:4px 0 0;color:#64748b;font-size:12px">重量感知、柜门检测与护理保护均已开启。</p></div></div>
+    <button class="blackBtn" style="width:100%;margin-top:18px" data-close="deviceModal">完成设置</button>
+  </div></div>
+
+  <div class="notifyPanel" id="notifyPanel">
+    <div class="modalTop"><div><div class="eyebrow">Notifications</div><h3 style="margin:5px 0 0">消息通知</h3></div><button class="close" id="closeNotify">×</button></div>
+    <div class="notice rose"><b>卡其休闲长裤需要整理</b><p style="font-size:12px;color:#64748b;line-height:1.6">已悬挂 7 天，建议放入洗衣篮或完成一次护理。</p><small style="color:#f43f5e">刚刚</small></div>
+    <div class="notice amber"><b>米白针织开衫即将达到提醒阈值</b><p style="font-size:12px;color:#64748b;line-height:1.6">已悬挂 6 天，明天将自动进入整理提醒。</p><small style="color:#f59e0b">10 分钟前</small></div>
+    <div class="notice blue"><b>低温柔护已完成</b><p style="font-size:12px;color:#64748b;line-height:1.6">浅灰通勤西装护理完成，可以重新穿着。</p><small style="color:#0ea5e9">昨天 21:30</small></div>
+    <button class="blackBtn" style="width:100%;margin-top:14px" id="readNotify">全部标记为已读</button>
+  </div>
+
+  <div class="modal" id="voiceModal"><div class="panel voicePanel">
+    <button class="close" style="float:right" data-close="voiceModal">×</button>
+    <div style="clear:both"></div><div class="micCircle">🎙️</div><h2>正在聆听</h2>
+    <p style="color:#64748b;line-height:1.7">你可以说：“开启清新通风”、“查看需要整理的衣物” 或 “打开柜门”。</p>
+    <div class="bars"><span></span><span></span><span></span><span></span><span></span></div>
+  </div></div>
+
+<script>
+const navItems=[["home","首页","🏠"],["wardrobe","衣物","👕"],["care","护理","✨"],["scene","场景","▦"]];
+let state={
+  active:"home",elder:false,cabinetClosed:true,selectedRoutine:null,remaining:0,query:"",category:"全部",
+  lightOn:true,autoReminder:true,energySaving:true,autoLock:true,voicePrompt:true,
+  clothes:[
+    {id:1,name:"米白针织开衫",category:"上装",days:6,status:"即将提醒",note:"建议明天整理",tone:"warm",location:"左侧挂区",care:"清新通风"},
+    {id:2,name:"浅灰通勤西装",category:"外套",days:3,status:"状态良好",note:"已完成低温柔护",tone:"cool",location:"右侧挂区",care:"低温柔护"},
+    {id:3,name:"蓝色牛仔衬衫",category:"上装",days:1,status:"新加入",note:"正在智能记录",tone:"blue",location:"左侧挂区",care:"未护理"},
+    {id:4,name:"卡其休闲长裤",category:"下装",days:7,status:"需要整理",note:"已达到 7 天阈值",tone:"alert",location:"下层挂区",care:"建议清洗"},
+    {id:5,name:"薄荷绿防晒外套",category:"外套",days:2,status:"状态良好",note:"通风护理完成",tone:"green",location:"右侧挂区",care:"清新通风"}
+  ]
+};
+const routines=[
+  ["air","清新通风","轻柔循环风 · 20 分钟","适合日常短时穿着的衣物，快速散味并保持清爽。","🌀",20],
+  ["care","低温柔护","低温烘护 · 35 分钟","适合西装、针织与轻薄外套，减少潮气并保护面料。","🌡️",35],
+  ["smooth","轻柔除皱","蒸汽舒展 · 15 分钟","适合衬衫与通勤服装，舒展轻微褶皱，方便再次穿着。","〰️",15],
+  ["uv","净护抑菌","UVC 净护 · 25 分钟","适合换季衣物与外出衣物，完成封闭式净护流程。","✨",25]
+];
+const scenes=[
+  ["daily","日常归家","自动记录 · 柔光提示","开柜后自动识别新增衣物，开启柔光照明并记录悬挂时长。","🏠"],
+  ["refresh","快速焕新","通风 20 分钟 · 除皱 15 分钟","适合第二天准备再次穿着的通勤服装，一键完成清新与舒展。","✨"],
+  ["rain","雨天防潮","低温柔护 · 湿度联动","当阳台湿度偏高时，自动启动低温柔护，降低返潮风险。","🌦️"],
+  ["sleep","夜间静音","低噪运行 · 延迟提醒","夜间降低风速与提示音，避免打扰家人休息。","🔈"]
+];
+const weather={city:"上海金山",current:{temp:24,feelLike:25,condition:"多云",humidity:68,wind:"3级",rainChance:35},hourly:[["09:00",23,"☁️"],["12:00",25,"☀️"],["15:00",26,"☀️"],["18:00",24,"🌧️"],["21:00",22,"☁️"]],daily:[["今天",26,21,"☁️"],["周一",27,22,"☀️"],["周二",24,20,"🌧️"]],tips:"今日湿度偏高，建议优先开启低温柔护，避免次净衣返潮。"};
+const $=s=>document.querySelector(s);
+function reminderCount(){return state.clothes.filter(i=>i.days>=7).length}
+function navList(){return navItems.filter(n=>!state.elder||n[0]!=="scene")}
+function renderNav(){
+  ["#sideNav","#bottomNav","#drawerNav"].forEach(sel=>{
+    const box=$(sel); if(!box)return;
+    box.innerHTML=navList().map(n=>`<button class="${sel==="#bottomNav"?"":"navBtn"} ${state.active===n[0]?"active":""}" data-nav="${n[0]}"><span>${n[2]}</span><span>${n[1]}</span></button>`).join("");
+  });
+  document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>{state.active=b.dataset.nav;$("#drawer").classList.remove("show");render()});
+}
+function syncElder(){
+  $("#app").classList.toggle("elder",state.elder);
+  document.body.classList.toggle("elder",state.elder);
+  document.querySelectorAll('[data-toggle="elder"]').forEach(b=>b.classList.toggle("on",state.elder));
+  document.querySelectorAll(".elderText").forEach(t=>t.textContent=state.elder?"退出老年模式":"老年模式");
+  $("#bottomNav").style.gridTemplateColumns=`repeat(${navList().length},1fr)`;
+}
+function startRoutine(id){
+  const r=routines.find(x=>x[0]===id)||routines[1];
+  state.selectedRoutine=r[0];state.remaining=r[5];render();
+}
+function stopRoutine(){state.selectedRoutine=null;state.remaining=0;render()}
+function settingRow(title,sub,key,icon){
+  return `<div class="settingRow"><div class="settingLeft"><div class="squareIcon">${icon}</div><div><h4>${title}</h4><p>${sub}</p></div></div><button class="toggle ${state[key]?'on':''}" data-setting="${key}"><span></span></button></div>`
+}
+function renderDeviceSettings(){
+  $("#deviceSettings").innerHTML=[
+    ["柔光照明","阳台照明与状态反馈","lightOn","💡"],
+    ["7 天智能提醒","到期后通过灯光和语音提醒","autoReminder","⏱️"],
+    ["节能模式","根据衣物数量自动调整运行频率","energySaving","⚡"],
+    ["护理自动锁门","护理过程中自动锁定柜门","autoLock","🔒"],
+    ["语音播报","重要状态变化时进行语音提示","voicePrompt","🔊"]
+  ].map(x=>settingRow(...x)).join("");
+  document.querySelectorAll("[data-setting]").forEach(b=>b.onclick=()=>{state[b.dataset.setting]=!state[b.dataset.setting];renderDeviceSettings()});
+}
+function clothesList(compact=false){
+  let list=state.clothes.filter(i=>(state.category==="全部"||i.category===state.category)&&i.name.includes(state.query));
+  if(compact)list=list.slice(0,4);
+  return `<div class="clothes">${list.map(i=>`<div class="clothItem ${i.tone}"><div class="clothLeft"><div class="clothIcon">👕</div><div style="min-width:0"><div class="clothName">${i.name}</div><div class="clothSub">${i.location} · 已悬挂 ${i.days} 天</div></div></div><div style="display:flex;align-items:center;gap:8px"><div class="clothStatus">${i.status}<div class="normalOnly" style="font-size:11px;color:#94a3b8;margin-top:3px">${i.note}</div></div>${compact?"":`<button class="deleteBtn" data-del="${i.id}">🗑️</button>`}</div></div>`).join("")}</div>`
+}
+function modes(limit=false){
+  const arr=limit?routines.slice(0,2):routines;
+  return `<div class="modeGrid">${arr.map(r=>`<button class="modeBtn ${state.selectedRoutine===r[0]?"active":""}" data-routine="${r[0]}"><div class="squareIcon">${r[4]}</div><h4>${r[1]}</h4><p>${r[2]}</p><p class="normalOnly" style="margin-top:8px">${r[3]}</p></button>`).join("")}</div>`
+}
+function runningBox(){
+  const r=routines.find(x=>x[0]===state.selectedRoutine);
+  return `<div class="running ${r?'show':''}"><div style="display:flex;align-items:center;gap:12px"><div class="squareIcon spin" style="background:rgba(255,255,255,.1)">↻</div><div><b>${r?r[1]:""}进行中</b><p style="margin:4px 0 0;color:#94a3b8;font-size:12px">预计 ${state.remaining} 分钟后完成 · 柜门已自动锁定</p></div></div><button class="smallBtn" id="stopRoutine">停止护理</button></div>`
+}
+function weatherPanel(elder=false){
+  return `<div class="card weatherCard"><div class="weatherTop"><div><div class="eyebrow" style="color:#0284c7">Weather</div><h3 style="margin:8px 0 0">阳台环境</h3><div style="margin-top:4px;color:#64748b;font-size:14px">${weather.city} · 今日天气</div></div><div style="font-size:30px">☁️</div></div><div class="weatherTemp"><strong>${weather.current.temp}°</strong><span>${weather.current.condition}<br>体感 ${weather.current.feelLike}°</span></div><div class="weatherMeta"><div class="weatherBox"><small>💧 湿度</small><strong>${weather.current.humidity}%</strong></div><div class="weatherBox"><small>🌬️ 风力</small><strong>${weather.current.wind}</strong></div><div class="weatherBox"><small>☂️ 降雨</small><strong>${weather.current.rainChance}%</strong></div></div>${elder?"":`<div class="envTitle">未来几小时</div><div class="hourly">${weather.hourly.map(h=>`<div class="hour"><small>${h[0]}</small><div style="font-size:20px;margin-top:8px">${h[2]}</div><b style="display:block;margin-top:8px">${h[1]}°</b></div>`).join("")}</div><div class="envTitle">未来三天</div><div class="daily">${weather.daily.map(d=>`<div class="dayRow"><span>${d[3]} ${d[0]}</span><span>${d[2]}° / <b>${d[1]}°</b></span></div>`).join("")}</div>`}<div class="tip"><b>护理建议</b><p>${weather.tips}</p><button class="blackBtn" style="margin-top:12px;background:#0ea5e9" data-routine="care">一键开启推荐护理</button></div></div>`
+}
+function home(){
+  if(state.elder)return `<div class="simpleHome"><div class="card darkCard hero"><div style="color:#bae6fd">● 设备运行正常</div><h2>阳台衣物中心</h2><p>当前有 ${state.clothes.length} 件衣物，${reminderCount()} 件需要整理。</p></div><div class="simpleGrid"><button class="simpleBtn blue" id="openVoice2"><div class="simpleIcon">🎙️</div><div><h3>语音操作</h3><p>说出想做的事情</p></div></button><button class="simpleBtn" id="cabinet2"><div class="simpleIcon">📦</div><div><h3>${state.cabinetClosed?"打开柜门":"关闭柜门"}</h3><p>点击即可操作</p></div></button><button class="simpleBtn" data-routine="air"><div class="simpleIcon">🌀</div><div><h3>清新通风</h3><p>常用护理 · 20分钟</p></div></button><button class="simpleBtn" id="openNotify2"><div class="simpleIcon">🔔</div><div><h3>查看提醒</h3><p>${reminderCount()} 件衣物需要处理</p></div></button></div>${weatherPanel(true)}<div class="card"><div class="sectionHead"><div><div class="eyebrow">Clothing Reminder</div><h3>需要处理的衣物</h3></div></div>${clothesList(true)}<button class="blackBtn" style="width:100%;margin-top:16px" data-nav="wardrobe">查看全部衣物</button></div><button class="simpleBtn" id="openDevice2" style="width:100%"><div class="simpleIcon">⚙️</div><div><h3>设备设置</h3><p>照明、提醒与安全设置</p></div></button></div>`;
+  return `<div class="normalOnly"><div class="gridHero"><div class="card darkCard hero"><div style="display:flex;justify-content:space-between;gap:12px"><div><div style="color:#bae6fd">● 设备在线</div><h2>阳台衣物中心</h2><p>自动记录次净衣悬挂时长，通过灯光、语音和重量感知，帮助你保持阳台整洁。</p></div><button class="iconBtn" style="background:rgba(255,255,255,.1);color:#fff" id="openDevice">⚙️</button></div><div class="heroStats"><div class="stat"><small>当前衣物</small><strong>${state.clothes.length} 件</strong></div><div class="stat"><small>需整理</small><strong>${reminderCount()} 件</strong></div><div class="stat"><small>今日节能</small><strong>18%</strong></div></div></div><div class="card capCard"><div><div class="eyebrow">Capacity</div><h3>柜体空间状态</h3><p style="color:#64748b;font-size:14px;line-height:1.7">剩余 28% 空间，可继续悬挂约 2–3 件衣物。</p><button class="smallBtn" id="cabinet">📦 ${state.cabinetClosed?"开启柜门":"关闭柜门"}</button></div><div class="ring"><div class="ringText"><strong>72%</strong><small>空间占用</small></div></div></div></div><div class="gridTwo"><div class="card"><div class="sectionHead"><div><div class="eyebrow">Quick Care</div><h3>一键护理模式</h3></div><button class="smallBtn" data-nav="care">全部模式 ›</button></div>${modes(false)}${runningBox()}</div><div class="card"><div class="eyebrow">Smart Control</div><h3>智能模块控制</h3><div class="settingRows">${settingRow("柔光照明","阳台照明与状态反馈","lightOn","💡")}${settingRow("7 天智能提醒","超时自动提示整理","autoReminder","⏱️")}<div class="settingRow"><div class="settingLeft"><div class="squareIcon">📡</div><div><h4>重量感知</h4><p>已识别 ${state.clothes.length} 件衣物</p></div></div><span style="font-size:12px;color:#10b981;font-weight:800">运行中</span></div></div></div></div><div class="gridWide"><div class="card"><div class="sectionHead"><div><div class="eyebrow">Clothing List</div><h3>次净衣清单</h3></div><button class="smallBtn" data-nav="wardrobe">查看全部</button></div>${clothesList(true)}</div>${weatherPanel(false)}</div></div>`;
+}
+function wardrobe(){
+  return `<div class="card"><div class="sectionHead"><div><div class="eyebrow">Wardrobe Manager</div><h3>衣物管理</h3></div><button class="blackBtn" id="addCloth">＋ 添加衣物</button></div><div class="filters normalOnly"><label class="search">🔍<input id="searchInput" value="${state.query}" placeholder="搜索衣物名称"></label>${["全部","上装","外套","下装"].map(c=>`<button class="filterBtn ${state.category===c?"active":""}" data-cat="${c}">${c}</button>`).join("")}</div>${clothesList(false)}</div><div class="infoGrid normalOnly">${[["📡","智能记录","重量传感器自动识别新衣物，并开始计算悬挂天数。"],["⏱️","整理建议","达到 7 天阈值后，灯光与语音会同步提醒。"],["👕","护理档案","每件衣物保留最近一次护理方式与穿着时间。"]].map(x=>`<div class="infoCard"><div style="font-size:24px">${x[0]}</div><h4>${x[1]}</h4><p>${x[2]}</p></div>`).join("")}</div>`;
+}
+function care(){
+  return `<div class="card"><div class="eyebrow">Care Center</div><h3>专业护理中心</h3><p style="color:#64748b;font-size:14px">根据衣物状态选择护理方案，也可使用系统推荐模式。</p>${modes(state.elder)}${runningBox()}</div><div class="gridTwo normalOnly"><div class="card"><div class="eyebrow">Recommended</div><h3>今日智能推荐</h3><div class="recommend"><b>为浅灰通勤西装开启轻柔除皱</b><p style="color:#64748b;line-height:1.7">明早再次穿着，建议今晚完成 15 分钟护理。</p><button class="blackBtn" data-routine="smooth">立即开始</button></div></div><div class="card"><div class="eyebrow">History</div><h3>最近护理记录</h3><div class="history">${[["浅灰通勤西装","低温柔护","昨天 21:30"],["薄荷绿防晒外套","清新通风","周五 18:20"],["米白针织开衫","轻柔除皱","周三 20:10"]].map(h=>`<div class="hist"><div><b>${h[0]}</b><div style="font-size:12px;color:#94a3b8;margin-top:4px">${h[1]}</div></div><small>${h[2]}</small></div>`).join("")}</div></div></div>`;
+}
+function scene(){
+  return `<div class="card"><div class="eyebrow">Smart Scenes</div><h3>家庭场景联动</h3><p style="color:#64748b;font-size:14px">将晾晒、护理、收纳与提醒组合为一键场景，减少重复操作。</p><div class="sceneGrid">${scenes.map(s=>`<button class="sceneBtn" data-scene="${s[0]}"><div class="squareIcon">${s[4]}</div><h4>${s[1]}</h4><p style="color:#0ea5e9">${s[2]}</p><p>${s[3]}</p></button>`).join("")}</div></div><div class="gridTwo"><div class="card"><div class="eyebrow">Automation</div><h3>场景自动化逻辑</h3><div class="automation">${[["衣物挂入","重量感知识别并开始计时"],["达到 6 天","灯光变为暖黄色，提示即将整理"],["达到 7 天","语音提醒整理，并标记为红色状态"],["湿度超过 70%","自动推荐低温柔护模式"]].map((x,i)=>`<div class="step"><div class="stepNum">${i+1}</div><div><b>${x[0]}</b><div style="font-size:12px;color:#94a3b8;margin-top:4px">${x[1]}</div></div></div>`).join("")}</div></div><div class="card"><div class="eyebrow">Device Control</div><h3>模块状态</h3><div class="settingRows">${settingRow("柔光照明","阳台照明与状态反馈","lightOn","💡")}${settingRow("7 天智能提醒","超时自动提示整理","autoReminder","⏱️")}</div></div></div>`;
+}
+function bindPage(){
+  document.querySelectorAll("[data-routine]").forEach(b=>b.onclick=()=>startRoutine(b.dataset.routine));
+  document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>{state.active=b.dataset.nav;render()});
+  document.querySelectorAll("[data-setting]").forEach(b=>b.onclick=()=>{state[b.dataset.setting]=!state[b.dataset.setting];render()});
+  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{state.clothes=state.clothes.filter(i=>i.id!=b.dataset.del);render()});
+  const search=$("#searchInput"); if(search)search.oninput=e=>{state.query=e.target.value;render()};
+  document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{state.category=b.dataset.cat;render()});
+  const add=$("#addCloth"); if(add)add.onclick=()=>{state.clothes.push({id:Date.now(),name:"新识别衣物",category:"上装",days:0,status:"新加入",note:"重量感知已记录",tone:"blue",location:"待确认挂区",care:"未护理"});render()};
+  ["#openDevice","#openDevice2"].forEach(s=>{const b=$(s); if(b)b.onclick=()=>{renderDeviceSettings();$("#deviceModal").classList.add("show")}});
+  ["#cabinet","#cabinet2"].forEach(s=>{const b=$(s); if(b)b.onclick=()=>{state.cabinetClosed=!state.cabinetClosed;render()}});
+  ["#openVoice2"].forEach(s=>{const b=$(s);if(b)b.onclick=()=>$("#voiceModal").classList.add("show")});
+  ["#openNotify2"].forEach(s=>{const b=$(s);if(b)b.onclick=()=>$("#notifyPanel").classList.add("show")});
+  const stop=$("#stopRoutine"); if(stop)stop.onclick=stopRoutine;
+  document.querySelectorAll("[data-scene]").forEach(b=>b.onclick=()=>{if(b.dataset.scene==="refresh")startRoutine("air"); if(b.dataset.scene==="rain")startRoutine("care")});
+}
+function render(){
+  syncElder();renderNav();
+  $("#page").innerHTML=state.active==="home"?home():state.active==="wardrobe"?wardrobe():state.active==="care"?care():scene();
+  bindPage();
+}
+document.querySelectorAll('[data-toggle="elder"]').forEach(b=>b.onclick=()=>{state.elder=!state.elder;if(state.elder&&state.active==="scene")state.active="home";render()});
+$("#openVoice").onclick=()=>$("#voiceModal").classList.add("show");$("#elderVoice").onclick=()=>$("#voiceModal").classList.add("show");
+$("#openNotify").onclick=()=>$("#notifyPanel").classList.toggle("show");$("#closeNotify").onclick=()=>$("#notifyPanel").classList.remove("show");$("#readNotify").onclick=()=>$("#notifyPanel").classList.remove("show");
+$("#openDrawer").onclick=()=>$("#drawer").classList.add("show");$("#closeDrawer").onclick=()=>$("#drawer").classList.remove("show");
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$("#"+b.dataset.close).classList.remove("show"));
+document.querySelectorAll(".modal").forEach(m=>m.onclick=e=>{if(e.target===m)m.classList.remove("show")});
+document.addEventListener("click",e=>{if(!e.target.closest("#notifyPanel")&&!e.target.closest("#openNotify"))$("#notifyPanel").classList.remove("show")});
+render();
+</script>
+</body>
+</html>
